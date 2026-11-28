@@ -6,7 +6,17 @@ import json
 ROOT_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 BASH_SCRIPT = os.path.join(ROOT_DIR, "msingi.sh").replace('\\', '/')
 PS_SCRIPT = os.path.join(ROOT_DIR, "msingi.ps1")
-GO_BINARY = os.path.join(ROOT_DIR, "msingi.exe")
+def _find_go_binary():
+    override = os.environ.get("MSINGI_BIN")
+    if override:
+        return override
+    for name in ("msingi.exe", "msingi"):
+        path = os.path.join(ROOT_DIR, name)
+        if os.path.exists(path):
+            return path
+    return os.path.join(ROOT_DIR, "msingi.exe")
+
+GO_BINARY = _find_go_binary()
 
 GIT_BASH = r"C:\Program Files\Git\bin\bash.exe"
 
@@ -207,7 +217,8 @@ class TestMsingiParity(unittest.TestCase):
     def test_go_agent_builder(self):
         """Verify Go can parse agents.json and inject complex metadata into AGENT.md."""
         go_out = run_go_builder("agent", env_vars={"AGENT_ID": "claude-code"})
-        self.assertIn("# CLAUDE CODE", go_out)
+        self.assertIn("# CLAUDE", go_out)
+        self.assertIn("canonical context lives in CONTEXT.md", go_out)
         self.assertIn("## Role", go_out)
 
     def test_go_skill_spec_builder(self):

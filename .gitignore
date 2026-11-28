@@ -39,3 +39,10 @@ nul
 *.exe
 *.exe~
 __pycache__/
+
+# Build artifacts and caches
+build/
+/msingi
+/msingi.exe
+__pycache__/
+*.pyc

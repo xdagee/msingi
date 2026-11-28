@@ -276,6 +276,8 @@ build_context_md() {
         "DEPLOY_LABEL=${deploy_label}" \
         "SCALE_LABEL=${scale_label}" \
         "STACK_LINES=${stack_lines}" \
+        "GOALS_LINES=${GOALS_LINES:-- To be defined}" \
+        "FEATURE_LINES=${FEATURE_LINES:-- To be defined}" \
         "ARCHITECTURE=${PROJECT_ARCHITECTURE:-Standard architecture}" \
         "NFR=${PROJECT_NFR:-- Performance: < 2.5s page load}" \
         "AGENT_LINES=${agent_lines}" \

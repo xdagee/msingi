@@ -2222,11 +2222,24 @@ function Build-ContextMd {
         ($Project.Stack | ForEach-Object { "- $_" }) -join "`n"
     } else { "- To be defined" }
 
-    $agentLines = ($Agents | ForEach-Object { "- $($_.name) ($($_.file))" }) -join "`n"
-    $docsLines  = ($Agents | ForEach-Object { "- [$($_.name)]($($_.docsUrl))" }) -join "`n"
+    $agentLines = if ($Agents -and @($Agents).Count -gt 0) {
+        ($Agents | ForEach-Object { "- $($_.name) ($($_.file))" }) -join "`n"
+    } else { "- To be defined" }
+    $docsLines  = if ($Agents -and @($Agents).Count -gt 0) {
+        ($Agents | ForEach-Object { "- [$($_.name)]($($_.docsUrl))" }) -join "`n"
+    } else { "- To be defined" }
     $skillLines = if ($Skills -and $Skills.Count -gt 0) {
         ($Skills | ForEach-Object { "- [$($_.name)](skills/$($_.id)/SKILL.md) · $($_.category) · UNIMPLEMENTED" }) -join "`n"
     } else { "- To be defined" }
+
+    $goalsLines = if ($Project.PSObject.Properties["InferredGoals"] -and @($Project.InferredGoals).Count -gt 0) {
+        "- " + (@($Project.InferredGoals) -join "`n- ")
+    } else { "- To be defined" }
+    $featureLines = if ($Project.PSObject.Properties["InferredFeatures"] -and @($Project.InferredFeatures).Count -gt 0) {
+        "- " + (@($Project.InferredFeatures) -join "`n- ")
+    } else { "- To be defined" }
+    $architecture = if ($Type -and $Type.architecture) { $Type.architecture } elseif ($Project.Architecture) { $Project.Architecture } else { "Standard architecture" }
+    $nfr          = if ($Type -and $Type.nfr) { $Type.nfr } elseif ($Project.NFR) { $Project.NFR } else { "- Performance: < 2.5s page load" }
 
     $status = "Active — greenfield"
 
@@ -2273,10 +2286,16 @@ $($Project.Description)
 ## Tech Stack
 $stackLines
 
-## Architecture
-$($Type.architecture)
+## Goals
+$goalsLines
 
-$($Type.nfr)
+## Features
+$featureLines
+
+## Architecture
+$architecture
+
+$nfr
 
 ## Operational context
 - **DISCOVERY.md** — exploration log; variant approaches, experiments, hypotheses before committing to direction
